@@ -12,8 +12,24 @@ speaks.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-07
+
+Speaks the same protocol versions as 1.0.0.
+
+### Server
+
+- Security: `serde_json` 1.0.157 fixes
+  [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650): a JSON request body using
+  serde_json's private `RawValue` marker bypassed the nesting limit and could overflow the stack,
+  ending the server process (denial of service, no data exposed). Also fixes
+  [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649), which does not affect
+  CapsuleBin (it deserializes no `RawValue`). Update every instance.
+- `pin-project-lite` 0.2.17, which was yanked, is replaced by 0.2.19.
+
 ### Web client
 
+- DOMPurify 3.5.0 ([GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j)). The
+  advisory concerns `SAFE_FOR_TEMPLATES`, which the web client does not use.
 - The create page offers only the expiries the instance accepts: the steps from 1 hour to 90 days
   up to `pastes.maximum_expiry`, the configured maximum and default themselves when they are not
   one of those steps (labelled in whole days, hours, minutes or seconds, e.g. "14 days"), the
@@ -237,5 +253,6 @@ First stable release. Speaks envelope format 1, capsule file format 1, crypto pr
   Ctrl-C and EOF end with exit code `8` before the request the prompt guards (the retrieve, or
   the upload for `put`).
 
-[Unreleased]: https://github.com/capsulebin/capsulebin/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/capsulebin/capsulebin/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/capsulebin/capsulebin/releases/tag/v1.0.1
 [1.0.0]: https://github.com/capsulebin/capsulebin/releases/tag/v1.0.0
