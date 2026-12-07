@@ -62,7 +62,7 @@ Signatures are keyless: the certificate names the release workflow and the tag i
 verifying them needs no key, only [cosign](https://docs.sigstore.dev/cosign/system_config/installation/):
 
 ```sh
-VERSION=1.0.0
+VERSION=1.0.1
 cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json \
   --certificate-identity "https://github.com/capsulebin/capsulebin/.github/workflows/release.yml@refs/tags/v${VERSION}" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
@@ -152,8 +152,8 @@ does not collide with the server binary `capsulebin`. A release ships it as one 
 Node.js 24 or newer, or put it on your `PATH` under that name:
 
 ```sh
-node capsulebin-cli-1.0.0.mjs --help
-install -m 0755 capsulebin-cli-1.0.0.mjs ~/.local/bin/capsulebin-cli   # then: capsulebin-cli put …
+node capsulebin-cli-1.0.1.mjs --help
+install -m 0755 capsulebin-cli-1.0.1.mjs ~/.local/bin/capsulebin-cli   # then: capsulebin-cli put …
 ```
 
 From a checkout, build it and run the bundle:

@@ -224,8 +224,8 @@ The project's licence and the licence notices of the third-party code in the ima
 `/usr/share/doc/capsulebin/` (`LICENSE`, `THIRD_PARTY_LICENSES`).
 
 ```sh
-docker pull ghcr.io/capsulebin/capsulebin:1.0.0   # or: docker build -t capsulebin .
-docker tag ghcr.io/capsulebin/capsulebin:1.0.0 capsulebin
+docker pull ghcr.io/capsulebin/capsulebin:1.0.1   # or: docker build -t capsulebin .
+docker tag ghcr.io/capsulebin/capsulebin:1.0.1 capsulebin
 docker run -d --name capsulebin -p 127.0.0.1:8080:8080 -v capsulebin-data:/data \
   -e CAPSULEBIN__SERVER__PUBLIC_URL=https://paste.example.org \
   -e CAPSULEBIN__SERVER__TRUSTED_PROXIES='["172.16.0.0/12"]' \
