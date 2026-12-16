@@ -16,7 +16,7 @@
 
 # --- web client --------------------------------------------------------------
 # Built first: the server embeds src/server/web/dist at compile time.
-FROM docker.io/library/node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS web
+FROM docker.io/library/node:24-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7 AS web
 
 WORKDIR /build
 # The manifests alone first, so the dependency layer is reused while only
@@ -36,7 +36,7 @@ COPY scripts/third-party-licenses.mjs scripts/
 RUN npm run build -w @capsulebin/web
 
 # --- server ------------------------------------------------------------------
-FROM docker.io/library/rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c AS server
+FROM docker.io/library/rust:1.99.1-trixie@sha256:8a4e90c7946b74626488b1446f712c0fe0ed1a596cbd3d871684bc9c5433ae07 AS server
 
 WORKDIR /build
 COPY rust-toolchain.toml Cargo.toml Cargo.lock ./
@@ -46,6 +46,17 @@ COPY --from=web /build/src/server/web/dist src/server/web/dist
 RUN cargo build --release --locked -p capsulebin-server \
     && install -D -m 0755 target/release/capsulebin /out/capsulebin \
     && install -d -m 0700 /out/data
+# The release binaries promise glibc 2.36 (Debian 12, Ubuntu 24.04, RHEL 10).
+# This stage's Debian has a newer glibc, so a dependency that starts using a
+# newer glibc symbol would raise that silently: the build fails instead.
+ARG GLIBC_CEILING=2.36
+RUN needed="$(objdump -T /out/capsulebin | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/^GLIBC_//' | sort -uV | tail -n 1)" \
+    && test -n "${needed}" \
+    && echo "capsulebin needs glibc ${needed} (ceiling ${GLIBC_CEILING})" \
+    && if [ "$(printf '%s\n' "${needed}" "${GLIBC_CEILING}" | sort -V | tail -n 1)" != "${GLIBC_CEILING}" ]; then \
+        echo "capsulebin needs glibc ${needed}, above the ${GLIBC_CEILING} the release binaries promise" >&2; \
+        exit 1; \
+    fi
 # The one library the binary needs beyond glibc: libgcc_s (stack unwinding).
 # The runtime base has glibc but no libgcc_s, so it is taken from this stage -
 # the same Debian release - together with its copyright file and its dpkg
@@ -70,8 +81,8 @@ RUN node scripts/third-party-licenses.mjs server --web src/server/web/dist/third
 # --- binary only -------------------------------------------------------------
 # The release binary and its licence notices, for the release tarballs:
 #   docker buildx build --target binary --output type=local,dest=out .
-# It is the same build the image ships. Built against glibc 2.36, it runs on
-# Debian 12, Ubuntu 24.04, RHEL 10 and newer.
+# It is the same build the image ships. It needs at most glibc 2.36 (checked in
+# the server stage), so it runs on Debian 12, Ubuntu 24.04, RHEL 10 and newer.
 FROM scratch AS binary
 COPY --from=server /out/capsulebin /capsulebin
 COPY --from=server /out/THIRD_PARTY_LICENSES /THIRD_PARTY_LICENSES
@@ -82,7 +93,7 @@ COPY --from=server /out/THIRD_PARTY_LICENSES /THIRD_PARTY_LICENSES
 # library in the image is still something to patch and to explain in every
 # scan. The "cc" variant would add OpenSSL and libstdc++, neither of which the
 # binary links; its one real need, libgcc_s, is copied in below.
-FROM gcr.io/distroless/base-nossl-debian12:nonroot@sha256:be40c00dfabd86576d92666e87e406714d5618342de1a0c213ad232de255172e
+FROM gcr.io/distroless/base-nossl-debian13:nonroot@sha256:a6d287ece9070d33e24682f426e24c95f3ee30ca5a5ffc0826d6be87aba0441b
 
 LABEL org.opencontainers.image.title="CapsuleBin" \
       org.opencontainers.image.description="Accountless, end-to-end encrypted paste service" \

@@ -801,8 +801,13 @@ The `TypeScript` job builds the web client twice from scratch (`scripts/reproduc
 fails unless both builds are byte-identical; the release binary embeds those assets, so a tag's
 client can be rebuilt and compared. The image scan fails on a high or critical vulnerability with a
 fixed version in the base image's Debian packages; the fix is a new base image digest (Dependabot
-proposes one weekly, or bump it by hand). The release binaries are built from the locked
-dependencies with `SOURCE_DATE_EPOCH` set, but nothing builds them twice and compares.
+proposes one weekly, or bump it by hand). Distroless can stop updating a Debian release long
+before Debian's own end of support (Debian 12 in September 2026, LTS until 2028): then the fix is
+moving every base image to the next release. The release binaries are built from the locked
+dependencies with `SOURCE_DATE_EPOCH` set, but nothing builds them twice and compares. They need
+at most glibc 2.36 (Debian 12, Ubuntu 24.04, RHEL 10), although they are built on Debian 13: the
+`Dockerfile`'s server stage reads the binary's highest `GLIBC_` symbol version with `objdump -T`
+and fails above `GLIBC_CEILING`.
 
 ### Third-party licence notices
 

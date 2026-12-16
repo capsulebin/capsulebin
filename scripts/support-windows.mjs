@@ -8,7 +8,7 @@
 // - Node.js: the major in .node-version must match the Dockerfile's build image,
 //   @types/node, the CLI's esbuild target and the `engines` fields. Its end of
 //   life comes from the Node.js release schedule.
-// - Debian: the release behind the Dockerfile's base images (bookworm/debian12)
+// - Debian: the release behind the Dockerfile's base images (trixie/debian13)
 //   must be the same for all of them. Its end of security support (including
 //   LTS) comes from endoflife.date.
 //
@@ -127,8 +127,8 @@ if (errors.length === 0) {
         if (!end) {
             errors.push(`endoflife.date has no end of support for Debian ${debian}`);
         } else {
-            // Moving the base images to a newer Debian raises the glibc the release
-            // binaries need, which is a decision of its own - hence the longer lead.
+            // Moving the base images to a newer Debian is a decision of its own (a new
+            // distroless release, the glibc ceiling in the Dockerfile) - hence the longer lead.
             judge(`Debian ${debian} (base images)`, end, 'endoflife.date, incl. LTS', {
                 warnDays: 365,
                 failDays: 180,
