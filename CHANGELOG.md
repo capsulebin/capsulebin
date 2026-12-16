@@ -12,6 +12,15 @@ speaks.
 
 ## [Unreleased]
 
+### Server
+
+- Security: the container image runs on distroless Debian 13
+  (`gcr.io/distroless/base-nossl-debian13`). Distroless no longer updates its Debian 12 images, so
+  the image kept `libc6 2.36-9+deb12u14` with CVE-2026-136270 (high) and three lesser glibc CVEs
+  fixed in Debian. The release binaries are now built on Debian 13 too and still need at most
+  glibc 2.36 (Debian 12, Ubuntu 24.04, RHEL 10); the build checks it.
+- `serde` 1.0.229, which was yanked, is replaced by 1.0.230.
+
 ## [1.0.1] - 2026-12-07
 
 Speaks the same protocol versions as 1.0.0.
