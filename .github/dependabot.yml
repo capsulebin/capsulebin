@@ -44,6 +44,10 @@ updates:
     groups:
       npm-minor:
         patterns: ['*']
+        # On its own: the browser job's image in ci.yml has to name the same
+        # version, and Dependabot does not update it. That pull request needs
+        # the image bumped by hand and must not hold up the other updates.
+        exclude-patterns: ['@playwright/test']
         update-types: [minor, patch]
     ignore:
       # Types for the Node.js major in .node-version, not the newest one.
