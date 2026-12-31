@@ -16,7 +16,7 @@
 
 # --- web client --------------------------------------------------------------
 # Built first: the server embeds src/server/web/dist at compile time.
-FROM docker.io/library/node:24-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7 AS web
+FROM docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS web
 
 WORKDIR /build
 # The manifests alone first, so the dependency layer is reused while only
